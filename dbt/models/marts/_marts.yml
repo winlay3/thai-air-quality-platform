@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: dim_city
+    description: The Thai cities tracked by the project.
+    columns:
+      - name: city_id
+        data_tests: [unique, not_null]
+
+  - name: fct_air_quality_hourly
+    description: Hourly air quality + weather per city. Grain = one city, one hour.
+    columns:
+      - name: city_hour_key
+        description: city_id + observed_at, unique per row.
+        data_tests: [unique, not_null]
+      - name: city_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_city')
+                field: city_id
+      - name: aqi_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - Good
+                  - Moderate
+                  - Unhealthy for Sensitive Groups
+                  - Unhealthy
+                  - Very Unhealthy
+                  - Hazardous
+
+  - name: daily_city_air_quality
+    description: Daily averages per city, with WHO and Thai standard flags.
+    columns:
+      - name: city_date_key
+        data_tests: [unique, not_null]
+      - name: city_name
+        data_tests: [not_null]
+
+  - name: monthly_city_ranking
+    description: Monthly PM2.5 ranking of cities (1 = worst air).
+    columns:
+      - name: pm25_rank
+        data_tests: [not_null]

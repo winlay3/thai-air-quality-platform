@@ -1,0 +1,20 @@
+# Run dbt from this folder with:  dbt build --profiles-dir .
+# dev  = local DuckDB file (Phase 1, free, no account needed)
+# prod = Google BigQuery (Phase 2). Switch with DBT_TARGET=prod in .env
+thai_air_quality:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/warehouse.duckdb') }}"
+      schema: main
+      threads: 4
+
+    prod:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', '') }}"
+      project: "{{ env_var('GCP_PROJECT_ID', 'your-gcp-project-id') }}"
+      dataset: analytics
+      location: asia-southeast1
+      threads: 4

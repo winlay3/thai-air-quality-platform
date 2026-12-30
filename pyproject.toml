@@ -1,0 +1,16 @@
+[project]
+name = "thai-air-quality-platform"
+version = "0.1.0"
+description = "Hourly air quality + weather ELT pipeline for Thai cities"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["dbt/target", "dbt/dbt_packages", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

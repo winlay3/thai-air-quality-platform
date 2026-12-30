@@ -1,0 +1,23 @@
+# Local Airflow for learning (single container, "standalone" mode).
+# Start:  docker compose up --build
+# Open:   http://localhost:8080   user: admin
+#         password: see the logs, or the file airflow_home/standalone_admin_password.txt
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: standalone
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW_HOME: /opt/airflow
+      PROJECT_DIR: /opt/project
+      DUCKDB_PATH: /opt/project/data/warehouse.duckdb
+      GOOGLE_APPLICATION_CREDENTIALS: /opt/project/secrets/gcp-key.json
+    volumes:
+      - ./:/opt/project
+      - ./dags:/opt/airflow/dags
+      - ./airflow_home:/opt/airflow
